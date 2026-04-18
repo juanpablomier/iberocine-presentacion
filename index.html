@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iberocine - Presentación Ejecutiva</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background: #0a0a0a;
+            color: #fff;
+            overflow: hidden;
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .presentation-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            overflow: hidden;
+            touch-action: pan-y;
+        }
+
+        .slide {
+            width: 100vw;
+            min-height: 100vh;
+            height: auto;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            position: absolute;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 100px 20px 120px 20px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        @media (min-width: 768px) {
+            .slide {
+                height: 100vh;
+                min-height: 100vh;
+                align-items: center;
+                padding: 60px;
+                overflow-y: visible;
+            }
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateX(0);
+            z-index: 10;
+        }
+
+        .slide.prev {
+            opacity: 0;
+            transform: translateX(-100%);
+        }
+
+        /* Slide Content Layouts */
+        .slide-content {
+            max-width: 1200px;
+            width: 100%;
+            height: auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            padding-top: 20px;
+        }
+        
+        @media (min-width: 768px) {
+            .slide-content {
+                justify-content: center;
+                padding-top: 0;
+            }
+        }
+
+        /* Title Slide */
+        .title-slide {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            text-align: center;
+        }
+
+        .title-slide h1 {
+            font-size: 48px;
+            font-weight: 300;
+            letter-spacing: -1px;
+            margin-bottom: 15px;
+            line-height: 1.2;
+        }
+        
+        @media (min-width: 768px) {
+            .title-slide h1 {
+                font-size: 72px;
+                letter-spacing: -2px;
+                margin-bottom: 20px;
+            }
+        }
+
+        .title-slide .subtitle {
+            font-size: 18px;
+            font-weight: 300;
+            opacity: 0.9;
+            margin-bottom: 30px;
+            line-height: 1.4;
+        }
+        
+        @media (min-width: 768px) {
+            .title-slide .subtitle {
+                font-size: 28px;
+                margin-bottom: 40px;
+            }
+        }
+
+        .title-slide .tagline {
+            font-size: 15px;
+            opacity: 0.7;
+            font-style: italic;
+            margin-top: 30px;
+        }
+        
+        @media (min-width: 768px) {
+            .title-slide .tagline {
+                font-size: 20px;
+                margin-top: 40px;
+            }
+        }
+
+        /* Section Headers */
+        .section-header {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #ffc107;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        
+        @media (min-width: 768px) {
+            .section-header {
+                font-size: 18px;
+                letter-spacing: 3px;
+                margin-bottom: 30px;
+            }
+        }
+
+        /* Main Heading */
+        .main-heading {
+            font-size: 32px;
+            font-weight: 300;
+            line-height: 1.3;
+            margin-bottom: 30px;
+            max-width: 100%;
+        }
+        
+        @media (min-width: 768px) {
+            .main-heading {
+                font-size: 56px;
+                line-height: 1.2;
+                margin-bottom: 40px;
+                max-width: 900px;
+            }
+        }
+
+        .main-heading strong {
+            font-weight: 600;
+            color: #ffc107;
+        }
+
+        /* Content Text */
+        .content-text {
+            font-size: 16px;
+            line-height: 1.6;
+            opacity: 0.9;
+            max-width: 100%;
+            margin-bottom: 20px;
+        }
+        
+        @media (min-width: 768px) {
+            .content-text {
+                font-size: 24px;
+                max-width: 800px;
+                margin-bottom: 30px;
+            }
+        }
+
+        /* List Items */
+        .value-list {
+            list-style: none;
+            margin-top: 30px;
+        }
+        
+        @media (min-width: 768px) {
+            .value-list {
+                margin-top: 40px;
+            }
+        }
+
+        .value-list li {
+            font-size: 16px;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            line-height: 1.5;
+        }
+        
+        @media (min-width: 768px) {
+            .value-list li {
+                font-size: 28px;
+                padding: 20px 0;
+                gap: 20px;
+            }
+        }
+
+        .value-list li:last-child {
+            border-bottom: none;
+        }
+
+        .value-list .icon {
+            font-size: 24px;
+            min-width: 30px;
+            margin-top: 2px;
+        }
+        
+        @media (min-width: 768px) {
+            .value-list .icon {
+                font-size: 36px;
+                min-width: 50px;
+                margin-top: 0;
+            }
+        }
+
+        /* Grid Layout */
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        @media (min-width: 768px) {
+            .grid-3 {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 40px;
+                margin-top: 60px;
+            }
+        }
+
+        .grid-item {
+            text-align: center;
+            padding: 25px 20px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        @media (min-width: 768px) {
+            .grid-item {
+                padding: 40px 30px;
+            }
+        }
+
+        .grid-item:hover {
+            background: rgba(255,255,255,0.08);
+            transform: translateY(-5px);
+        }
+
+        .grid-item .number {
+            font-size: 42px;
+            font-weight: 700;
+            color: #ffc107;
+            margin-bottom: 12px;
+        }
+        
+        @media (min-width: 768px) {
+            .grid-item .number {
+                font-size: 56px;
+                margin-bottom: 15px;
+            }
+        }
+
+        .grid-item .label {
+            font-size: 14px;
+            opacity: 0.8;
+            line-height: 1.4;
+        }
+        
+        @media (min-width: 768px) {
+            .grid-item .label {
+                font-size: 18px;
+            }
+        }
+
+        /* Two Column Layout */
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 40px;
+            align-items: start;
+        }
+        
+        @media (min-width: 768px) {
+            .two-column {
+                grid-template-columns: 1fr 1fr;
+                gap: 80px;
+                align-items: center;
+            }
+        }
+
+        .column h3 {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: #ffc107;
+        }
+        
+        @media (min-width: 768px) {
+            .column h3 {
+                font-size: 32px;
+                margin-bottom: 25px;
+            }
+        }
+
+        .column ul {
+            list-style: none;
+        }
+
+        .column ul li {
+            font-size: 15px;
+            padding: 12px 0;
+            padding-left: 25px;
+            position: relative;
+            line-height: 1.5;
+        }
+        
+        @media (min-width: 768px) {
+            .column ul li {
+                font-size: 20px;
+                padding: 15px 0;
+                padding-left: 30px;
+            }
+        }
+
+        .column ul li:before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: #ffc107;
+            font-weight: bold;
+        }
+
+        /* Navigation */
+        .nav-controls {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            z-index: 10000;
+            pointer-events: all;
+        }
+        
+        @media (min-width: 768px) {
+            .nav-controls {
+                left: auto;
+                right: 40px;
+                transform: none;
+                gap: 15px;
+            }
+        }
+
+        .nav-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: rgba(255,193,7,0.9);
+            border: none;
+            color: #000;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            -webkit-tap-highlight-color: transparent;
+            pointer-events: all;
+        }
+        
+        @media (min-width: 768px) {
+            .nav-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 24px;
+                background: rgba(255,255,255,0.15);
+                border: 2px solid rgba(255,255,255,0.4);
+                color: white;
+            }
+        }
+
+        .nav-btn:active {
+            transform: scale(0.9);
+            background: rgba(255,193,7,1);
+        }
+        
+        @media (min-width: 768px) {
+            .nav-btn:active {
+                background: rgba(255,255,255,0.3);
+            }
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        /* Progress Indicator */
+        .progress-indicator {
+            position: fixed;
+            top: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+            z-index: 1000;
+            background: rgba(0,0,0,0.5);
+            padding: 8px 12px;
+            border-radius: 20px;
+        }
+        
+        @media (min-width: 768px) {
+            .progress-indicator {
+                top: auto;
+                bottom: 40px;
+                left: 40px;
+                transform: none;
+                background: none;
+                padding: 0;
+                gap: 10px;
+            }
+        }
+
+        .progress-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.4);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        @media (min-width: 768px) {
+            .progress-dot {
+                width: 12px;
+                height: 12px;
+                background: rgba(255,255,255,0.3);
+            }
+        }
+
+        .progress-dot.active {
+            background: #ffc107;
+            transform: scale(1.4);
+        }
+
+        .progress-dot:active {
+            background: rgba(255,255,255,0.8);
+        }
+
+        /* Slide Counter */
+        .slide-counter {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            font-size: 12px;
+            opacity: 0.5;
+            z-index: 1000;
+        }
+        
+        @media (min-width: 768px) {
+            .slide-counter {
+                top: 40px;
+                right: 40px;
+                font-size: 14px;
+            }
+        }
+
+        /* Logo */
+        .logo {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            font-size: 18px;
+            font-weight: 700;
+            z-index: 1000;
+            color: #ffc107;
+        }
+        
+        @media (min-width: 768px) {
+            .logo {
+                top: 40px;
+                left: 40px;
+                font-size: 24px;
+            }
+        }
+
+        /* Highlight Box */
+        .highlight-box {
+            background: rgba(255, 193, 7, 0.1);
+            border-left: 3px solid #ffc107;
+            padding: 20px;
+            margin-top: 25px;
+            border-radius: 8px;
+        }
+        
+        @media (min-width: 768px) {
+            .highlight-box {
+                border-left-width: 4px;
+                padding: 30px;
+                margin-top: 40px;
+            }
+        }
+
+        .highlight-box p {
+            font-size: 16px;
+            line-height: 1.6;
+            font-style: italic;
+        }
+        
+        @media (min-width: 768px) {
+            .highlight-box p {
+                font-size: 22px;
+            }
+        }
+
+        /* Keyboard hint */
+        .keyboard-hint {
+            position: fixed;
+            bottom: 120px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 11px;
+            opacity: 0.3;
+            text-align: center;
+            z-index: 1000;
+            display: none;
+        }
+        
+        @media (min-width: 768px) {
+            .keyboard-hint {
+                display: block;
+                font-size: 12px;
+                opacity: 0.4;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .slide.active .main-heading,
+        .slide.active .content-text,
+        .slide.active .value-list li,
+        .slide.active .grid-item {
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        .slide.active .value-list li:nth-child(1) { animation-delay: 0.1s; }
+        .slide.active .value-list li:nth-child(2) { animation-delay: 0.2s; }
+        .slide.active .value-list li:nth-child(3) { animation-delay: 0.3s; }
+        .slide.active .value-list li:nth-child(4) { animation-delay: 0.4s; }
+
+        .slide.active .grid-item:nth-child(1) { animation-delay: 0.1s; }
+        .slide.active .grid-item:nth-child(2) { animation-delay: 0.2s; }
+        .slide.active .grid-item:nth-child(3) { animation-delay: 0.3s; }
+    </style>
+</head>
+<body>
+    <div class="presentation-container">
+        <!-- Logo -->
+        <div class="logo">IBEROCINE</div>
+
+        <!-- Slide Counter -->
+        <div class="slide-counter">
+            <span id="currentSlide">1</span> / <span id="totalSlides">8</span>
+        </div>
+
+        <!-- SLIDE 1: Title -->
+        <div class="slide active title-slide">
+            <div class="slide-content">
+                <h1>IBEROCINE</h1>
+                <p class="subtitle">Conectando Creatividad Iberoamericana<br>con Capital Global</p>
+                <p class="tagline">"El puente estratégico entre tu proyecto y audiencias internacionales"</p>
+            </div>
+        </div>
+
+        <!-- SLIDE 2: El Desafío -->
+        <div class="slide" style="background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);">
+            <div class="slide-content">
+                <div class="section-header">El Desafío</div>
+                <h2 class="main-heading">Tienes un proyecto increíble.<br>Pero necesitas <strong>capital, infraestructura, y acceso a mercados globales</strong>.</h2>
+                <p class="content-text">
+                    La industria audiovisual iberoamericana está llena de talento, pero fragmentada. Conseguir financiación europea, acceder a incentivos fiscales, y conectar con plataformas de streaming requiere relaciones que toman años construir.
+                </p>
+                <div class="highlight-box">
+                    <p>Nosotros ya hicimos ese trabajo. Y lo ponemos a tu disposición.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 3: Quiénes Somos -->
+        <div class="slide" style="background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);">
+            <div class="slide-content">
+                <div class="section-header">Quiénes Somos</div>
+                <h2 class="main-heading">No somos un estudio tradicional.<br>Somos <strong>conectores estratégicos</strong>.</h2>
+                <div class="grid-3">
+                    <div class="grid-item">
+                        <div class="number">40+</div>
+                        <div class="label">Años de experiencia combinada en la industria audiovisual</div>
+                    </div>
+                    <div class="grid-item">
+                        <div class="number">3</div>
+                        <div class="label">Continentes con presencia activa: América, Europa, Asia</div>
+                    </div>
+                    <div class="grid-item">
+                        <div class="number">157</div>
+                        <div class="label">Años de experiencia internacional en sectores diversos</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 4: Qué Hacemos -->
+        <div class="slide" style="background: linear-gradient(135deg, #134e5e 0%, #71b280 100%);">
+            <div class="slide-content">
+                <div class="section-header">Qué Hacemos</div>
+                <h2 class="main-heading">Transformamos proyectos iberoamericanos en <strong>producciones internacionalmente viables</strong>.</h2>
+                <ul class="value-list">
+                    <li>
+                        <span class="icon">🔗</span>
+                        <span>Conectamos tu proyecto con productoras establecidas en España (221 Studio Baker, Séptima Media) que han entregado contenido a Netflix, Disney+, Amazon Prime, Apple TV+</span>
+                    </li>
+                    <li>
+                        <span class="icon">💰</span>
+                        <span>Facilitamos acceso a fondos institucionales (Ibermedia) y te ayudamos a navegar incentivos fiscales europeos (30-40% en España)</span>
+                    </li>
+                    <li>
+                        <span class="icon">📺</span>
+                        <span>Abrimos puertas con equipos de adquisiciones en plataformas de streaming globales</span>
+                    </li>
+                    <li>
+                        <span class="icon">🌍</span>
+                        <span>Convertimos tu narrativa regional en un producto que funciona en mercados internacionales</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- SLIDE 5: Nuestro Valor -->
+        <div class="slide" style="background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);">
+            <div class="slide-content">
+                <div class="section-header">Nuestro Valor Diferencial</div>
+                <div class="two-column">
+                    <div class="column">
+                        <h3>Lo Que Traemos a la Mesa</h3>
+                        <ul>
+                            <li>Red establecida de productoras europeas con track record probado</li>
+                            <li>Conocimiento profundo de mecanismos de financiación transnacional</li>
+                            <li>Acceso directo a tomadores de decisiones en plataformas</li>
+                            <li>Expertise en estructuración de coproducciones internacionales</li>
+                            <li>Enfoque en literatura iberoamericana como IP base</li>
+                        </ul>
+                    </div>
+                    <div class="column">
+                        <h3>Lo Que No Hacemos</h3>
+                        <ul>
+                            <li>No reemplazamos tu visión creativa</li>
+                            <li>No imponemos condiciones leoninas</li>
+                            <li>No te pedimos ceder control creativo</li>
+                            <li>No funcionamos como estudio tradicional con overhead pesado</li>
+                        </ul>
+                        <div class="highlight-box" style="margin-top: 30px;">
+                            <p>Agregamos capas de valor sin quitar tu autonomía.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 6: Para Quién Trabajamos -->
+        <div class="slide" style="background: linear-gradient(135deg, #232526 0%, #414345 100%);">
+            <div class="slide-content">
+                <div class="section-header">Para Quién Trabajamos Mejor</div>
+                <h2 class="main-heading">Proyectos que <strong>escalan internacionalmente</strong></h2>
+                <div class="two-column">
+                    <div class="column">
+                        <h3>Tipo de Proyectos</h3>
+                        <ul>
+                            <li>Largometrajes con potencial de festival + plataforma</li>
+                            <li>Series premium (6-10 episodios) para streamers</li>
+                            <li>Adaptaciones de literatura iberoamericana</li>
+                            <li>Contenido de género: thriller, terror elevado, sobrenatural</li>
+                            <li>Producciones en desarrollo para 2026-2027</li>
+                        </ul>
+                    </div>
+                    <div class="column">
+                        <h3>Tipo de Socios</h3>
+                        <ul>
+                            <li>Productoras con al menos un largometraje realizado</li>
+                            <li>Directores/guionistas con trabajo previo demostrable</li>
+                            <li>Proyectos con guion avanzado (no solo idea)</li>
+                            <li>Equipos abiertos a coproducción internacional</li>
+                            <li>Productores que entienden timing de fondos institucionales</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 7: Cómo Trabajamos -->
+        <div class="slide" style="background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);">
+            <div class="slide-content">
+                <div class="section-header">Cómo Trabajamos</div>
+                <h2 class="main-heading">Un proceso <strong>transparente y colaborativo</strong></h2>
+                <ul class="value-list">
+                    <li>
+                        <span class="icon">1️⃣</span>
+                        <span><strong>Evaluación:</strong> Revisamos tu proyecto, presupuesto, timeline y fit con nuestro modelo</span>
+                    </li>
+                    <li>
+                        <span class="icon">2️⃣</span>
+                        <span><strong>Estrategia:</strong> Diseñamos una ruta de financiación y coproducción específica para tu proyecto</span>
+                    </li>
+                    <li>
+                        <span class="icon">3️⃣</span>
+                        <span><strong>Conexiones:</strong> Te presentamos con socios europeos relevantes y facilitamos las conversaciones iniciales</span>
+                    </li>
+                    <li>
+                        <span class="icon">4️⃣</span>
+                        <span><strong>Ejecución:</strong> Apoyamos en la estructuración de acuerdos, aplicación a fondos, y seguimiento hasta cierre financiero</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- SLIDE 8: Cierre -->
+        <div class="slide" style="background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);">
+            <div class="slide-content" style="text-align: center;">
+                <h2 class="main-heading" style="max-width: 100%;">Tus historias merecen <strong>audiencias globales</strong>.</h2>
+                <p class="content-text" style="max-width: 100%; margin: 40px auto;">
+                    Hay capital europeo e infraestructura de producción esperando proyectos exactamente como el tuyo.
+                </p>
+                <p class="content-text" style="max-width: 100%; margin: 40px auto; font-size: 28px; opacity: 1;">
+                    Conversemos sobre cómo llevarlo al siguiente nivel.
+                </p>
+                <div style="margin-top: 60px; opacity: 0.7;">
+                    <p style="font-size: 18px; margin-bottom: 10px;">María Angélica Chalela</p>
+                    <p style="font-size: 16px;">machalela@iberocine.com</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Controls -->
+        <div class="nav-controls">
+            <button class="nav-btn" id="prevBtn" onclick="previousSlide()">←</button>
+            <button class="nav-btn" id="nextBtn" onclick="nextSlide()">→</button>
+        </div>
+
+        <!-- Progress Indicator -->
+        <div class="progress-indicator" id="progressIndicator"></div>
+
+        <!-- Keyboard Hint -->
+        <div class="keyboard-hint">
+            Usa las flechas del teclado o clic para navegar
+        </div>
+    </div>
+
+    <script>
+        let currentSlideIndex = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        // Update slide counter
+        document.getElementById('totalSlides').textContent = totalSlides;
+
+        // Create progress dots
+        const progressIndicator = document.getElementById('progressIndicator');
+        for (let i = 0; i < totalSlides; i++) {
+            const dot = document.createElement('div');
+            dot.className = 'progress-dot';
+            if (i === 0) dot.classList.add('active');
+            dot.onclick = () => goToSlide(i);
+            progressIndicator.appendChild(dot);
+        }
+
+        function updateSlide() {
+            // Remove all active/prev classes
+            slides.forEach(slide => {
+                slide.classList.remove('active', 'prev');
+            });
+
+            // Set current slide as active
+            slides[currentSlideIndex].classList.add('active');
+
+            // Set previous slides
+            for (let i = 0; i < currentSlideIndex; i++) {
+                slides[i].classList.add('prev');
+            }
+
+            // Update progress dots
+            document.querySelectorAll('.progress-dot').forEach((dot, index) => {
+                dot.classList.toggle('active', index === currentSlideIndex);
+            });
+
+            // Update counter
+            document.getElementById('currentSlide').textContent = currentSlideIndex + 1;
+
+            // Update navigation buttons
+            document.getElementById('prevBtn').disabled = currentSlideIndex === 0;
+            document.getElementById('nextBtn').disabled = currentSlideIndex === totalSlides - 1;
+        }
+
+        // Button click handlers
+        function nextSlide() {
+            if (currentSlideIndex < totalSlides - 1) {
+                currentSlideIndex++;
+                updateSlide();
+            }
+        }
+
+        function previousSlide() {
+            if (currentSlideIndex > 0) {
+                currentSlideIndex--;
+                updateSlide();
+            }
+        }
+
+        function goToSlide(index) {
+            currentSlideIndex = index;
+            updateSlide();
+        }
+
+        // Keyboard navigation (desktop only)
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                previousSlide();
+            }
+        });
+
+        // Touch/swipe support for mobile - SIMPLIFIED
+        let touchStartX = 0;
+        let touchStartY = 0;
+        let touchEndX = 0;
+        let touchEndY = 0;
+
+        const presentationContainer = document.querySelector('.presentation-container');
+
+        presentationContainer.addEventListener('touchstart', function(e) {
+            touchStartX = e.changedTouches[0].screenX;
+            touchStartY = e.changedTouches[0].screenY;
+        }, { passive: true });
+
+        presentationContainer.addEventListener('touchend', function(e) {
+            touchEndX = e.changedTouches[0].screenX;
+            touchEndY = e.changedTouches[0].screenY;
+            handleSwipe();
+        }, { passive: true });
+
+        function handleSwipe() {
+            const swipeThreshold = 50;
+            const xDiff = touchStartX - touchEndX;
+            const yDiff = Math.abs(touchStartY - touchEndY);
+            
+            // Only handle horizontal swipes (not vertical scrolling)
+            if (Math.abs(xDiff) > swipeThreshold && Math.abs(xDiff) > yDiff) {
+                if (xDiff > 0) {
+                    // Swipe left - next slide
+                    nextSlide();
+                } else {
+                    // Swipe right - previous slide
+                    previousSlide();
+                }
+            }
+        }
+
+        // Initialize
+        updateSlide();
+    </script>
+</body>
+</html>
